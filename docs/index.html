@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sidequest | Interactive preview</title>
+<style>
+:root{color-scheme:dark;--ink:#f7f0e1;--muted:#b8afa0;--bg:#171614;--surface:#211f1a;--line:#443e32;--gold:#f1ce7c;--accent:#3d3220}
+:root.light{color-scheme:light;--ink:#231d16;--muted:#65594a;--bg:#f9f4e9;--surface:#fffaf0;--line:#d8cbaf;--gold:#6e470a;--accent:#f1e0b7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:28px 24px 64px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:18px}header strong{font-size:21px}header span{color:var(--gold);margin-right:.4em}.intro{margin:44px 0 28px}.tag,kbd{font:600 11px/1.4 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}h1{font:400 clamp(46px,8vw,92px)/.95 Georgia,serif;letter-spacing:-.06em;margin:10px 0 20px}p{margin:.55em 0}.intro p,.muted{color:var(--muted)}button,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 12px}button{cursor:pointer}button:hover,button:focus-visible,select:focus-visible{border-color:var(--gold)}.workspace{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:start}.pane{border:1px solid var(--line);border-radius:15px;background:var(--surface);overflow:hidden}.bar{padding:13px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.body{padding:18px 20px 22px}.turn{margin-bottom:20px}.turn:last-child{margin:0}.speaker{font-size:12px;color:var(--muted);font-weight:700}.passage{background:transparent;border:0;padding:0;color:inherit;text-align:left;border-radius:4px;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:.22em}.passage.active,.passage:hover,mark{color:var(--gold);background:var(--accent)}.marker{color:var(--gold);font-size:12px;padding:3px 9px;margin:6px 0}.primary{color:var(--gold);background:var(--accent);border-color:var(--gold);font-weight:650}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}blockquote{border-left:2px solid var(--gold);margin:0 0 16px;padding-left:12px;color:var(--muted)}.reply{border-top:1px solid var(--line);padding-top:10px;margin-top:14px}.note{font-size:13px;color:var(--muted);margin-top:15px}select{max-width:100%}[hidden]{display:none!important}
+@media(max-width:700px){main{padding:18px 14px 42px}.intro{margin-top:30px}.workspace{grid-template-columns:1fr}.body,.bar{padding-left:14px;padding-right:14px}}@media(prefers-reduced-motion:no-preference){button,.passage{transition:background .16s,border-color .16s}}
+</style>
+<main>
+ <header><strong><span aria-hidden="true">↳</span> Sidequest</strong><button id="theme" type="button">Light mode</button></header>
+ <section class="intro">
+  <div class="tag">Interactive preview</div>
+  <h1>Follow a thought.</h1>
+  <p>Pick a passage to open a side conversation. The Windows shortcut is <kbd>Alt + Shift + Q</kbd>.</p>
+ </section>
+ <div class="workspace">
+  <section class="pane" aria-labelledby="chat-title">
+   <div class="bar"><strong id="chat-title">Weekend field guide</strong><span class="tag">Sample Codex chat</span></div>
+   <div class="body">
+    <div class="turn"><div class="speaker">You</div><p>Help me plan a half-day walk where I can take photos and stay out of the midday heat.</p></div>
+    <div class="turn"><div class="speaker">Codex</div><p>Start with the east loop soon after sunrise. The overlook gets early light, then the lower trail gives you shade as the day warms.</p>
+     <p><button class="passage" type="button" id="passage" aria-pressed="false">Allow extra time for the creek crossing after rain.</button> Pack a small tripod if you want to experiment with longer exposures under the trees.</p>
+     <button class="marker" id="marker" type="button" hidden></button>
+    </div>
+    <div class="turn"><div class="speaker">You</div><p>Add a short packing list for that route.</p></div>
+    <div class="turn"><div class="speaker">Codex</div><p>Bring water, a trail map, a light layer, and a spare camera battery.</p></div>
+    <button class="primary" id="open" type="button">Open side thread ↗</button>
+   </div>
+  </section>
+  <section class="pane" aria-labelledby="thread-title">
+   <div class="bar"><strong id="thread-title" tabindex="-1">Side thread</strong><button id="close" type="button" hidden>Close thread</button></div>
+   <div class="body">
+    <p class="muted" id="empty">Select the underlined passage to start.</p>
+    <div id="thread" hidden>
+     <blockquote id="selection"></blockquote>
+     <label for="question" class="speaker">Sample question</label>
+     <form class="controls">
+      <select id="question">
+       <option>Why does rain change the route?</option>
+       <option>What should I check before leaving?</option>
+      </select>
+      <button class="primary">Ask</button>
+     </form>
+     <div id="replies" aria-live="polite"></div>
+     <p class="note">Replies are prewritten for this preview.</p>
+    </div>
+   </div>
+  </section>
+ </div>
+<footer style="text-align:center;padding:16px"><a style="color:inherit" href="https://github.com/aryaanay/Sidequest/releases/latest">Download for Windows</a> &nbsp; / &nbsp; <a style="color:inherit" href="https://github.com/aryaanay/Sidequest">View source</a></footer>
+</main>
+<script>
+const theme = document.querySelector('#theme');
+const passage = document.querySelector('#passage');
+const marker = document.querySelector('#marker');
+const open = document.querySelector('#open');
+const close = document.querySelector('#close');
+const selection = document.querySelector('#selection');
+const thread = document.querySelector('#thread');
+const empty = document.querySelector('#empty');
+const title = document.querySelector('#thread-title');
+const replies = document.querySelector('#replies');
+const question = document.querySelector('#question');
+const samples = [
+  'Rain can raise the water level and leave rocks slick. Give yourself time to turn around or take the upper loop if needed.',
+  'Check the park’s notices for trail closures and look at the forecast. Download a map before you head out.'
+];
+
+function showThread() {
+  selection.textContent = passage.textContent;
+  thread.hidden = false;
+  close.hidden = false;
+  empty.hidden = true;
+  passage.classList.add('active');
+  passage.setAttribute('aria-pressed', 'true');
+  title.focus();
+}
+
+passage.addEventListener('click', showThread);
+marker.addEventListener('click', showThread);
+open.addEventListener('click', showThread);
+close.addEventListener('click', () => {
+  thread.hidden = true;
+  close.hidden = true;
+  empty.hidden = false;
+  passage.classList.remove('active');
+  passage.setAttribute('aria-pressed', 'false');
+  (marker.hidden ? passage : marker).focus();
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.altKey && event.shiftKey && event.code === 'KeyQ') {
+    event.preventDefault();
+    showThread();
+  }
+});
+
+document.querySelector('form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const reply = document.createElement('div');
+  reply.className = 'reply';
+  const prompt = document.createElement('strong');
+  prompt.textContent = question.value;
+  const answer = document.createElement('p');
+  answer.textContent = samples[question.selectedIndex];
+  reply.append(prompt, answer);
+  replies.append(reply);
+  const count = replies.childElementCount;
+  marker.hidden = false;
+  marker.textContent = count === 1 ? '1 reply ↗' : count + ' replies ↗';
+});
+
+theme.addEventListener('click', () => {
+  const light = document.documentElement.classList.toggle('light');
+  theme.textContent = light ? 'Dark mode' : 'Light mode';
+});
+</script>
+</html>
