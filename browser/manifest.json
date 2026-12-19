@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Sidequest",
+  "version": "0.2.0",
+  "description": "Select a passage, ask in a separate chat and return to the exact words.",
+  "permissions": ["storage"],
+  "background": {"service_worker":"worker.js"},
+  "content_scripts": [{
+    "matches": ["https://chatgpt.com/*","https://claude.ai/*","https://gemini.google.com/*"],
+    "js": ["sites.js","sidequest.js"],
+    "css": ["highlight.css"]
+  }]
+}

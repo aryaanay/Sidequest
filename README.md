@@ -2,22 +2,38 @@
 
 # Sidequest
 
-You found the paragraph you wanted to ask about, 40 messages up. Select it and press **Alt + Shift + Q**. Ask your question right there. A reply count marks the spot when you come back.
+Select the line that raised a question. Ask it there, keep reading, and come back through the gold reply marker.
 
-**[Try the interactive demo](https://aryaanay.github.io/Sidequest/)** · **[Download for Windows x64](https://github.com/aryaanay/Sidequest/releases/latest/download/SidequestSetup.exe)** · [Checksums](https://github.com/aryaanay/Sidequest/releases/latest)
+**[Get Sidequest for Windows](https://github.com/aryaanay/Sidequest/releases/latest/download/SidequestSetup.exe)** · **[Try the interactive demo](https://aryaanay.github.io/Sidequest/)** · [All downloads and checksums](https://github.com/aryaanay/Sidequest/releases/latest)
 
-The demo uses prewritten answers. Try both questions, close the popup and click the gold marker to see how a saved thread works.
+## Choose your app
 
-## Get started
+Windows x64 users can run the unsigned **SidequestSetup.exe** once. Open **Sidequest Setup** from Start to find each connector. The installer includes the Python and Tk runtime, browser extension files and terminal plugin. It leaves browser permissions and provider sign-ins to you.
 
-Run the unsigned SidequestSetup.exe, then launch **Sidequest Desktop** from Start. The installer includes Python and Tk and runs only when opened. Choose either connection.
-
-| Connection | How Sidequest finds your chat |
+| Where you chat | Get started |
 | --- | --- |
-| Codex desktop | Open a saved chat in the Windows Store app. Sidequest reads the visible title and GPT model and checks the local Codex history. Requires Windows PowerShell, the standard global npm installation of the Codex CLI and a ChatGPT Plus sign-in. |
-| OpenCode | Choose **Saved → OpenCode** and start a chat in the local workspace. Sidequest follows the session and model selected there. See setup below. |
+| ChatGPT, Claude or Gemini in Chrome | Choose **Copy browser path** in Setup and follow the three steps below. |
+| Codex on Windows | Choose **Open Sidequest**. Requires the Store desktop app, Windows PowerShell, the global npm Codex CLI and ChatGPT Plus sign-in. |
+| OpenCode terminal | [Terminal plugin and compatibility notes](opencode/README.md). Experimental, for local Ollama configurations. |
+| Sidequest’s local workspace | Choose **Saved → OpenCode** in Sidequest Desktop. Follow [local setup](#local-opencode-setup). |
 
-Switch windows to change connections. Check the model and title above your question. Arbitrary terminals, separate OpenCode clients, ChatGPT web and other AI apps are outside this preview.
+## Browser setup
+
+1. Copy the browser path from Setup. For a browser-only install, [download the extension ZIP](https://github.com/aryaanay/Sidequest/releases/latest/download/Sidequest-browser.zip) instead. Extract it to a permanent folder.
+2. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`. For Edge, use `edge://extensions`. Chrome requires this approval for the unpacked preview.
+3. Refresh a saved chat on chatgpt.com, claude.ai or gemini.google.com. Select words within one message. Click **Ask here** or press **Alt + Shift + S**. Drag the header to move the popup. **Saved** lists your threads and the dots jump to loaded passages.
+
+Use the same extension folder when upgrading to preserve local storage. The browser shortcut also accepts Alt + Shift + Q when the Windows app is closed.
+
+### What goes into a browser question?
+
+Sidequest opens a separate tab on the same site and sends the selected text, your question, side history and loaded message text. Above 24,000 characters of transcript, it uses excerpts around the selection. A combined prompt over 36,000 characters stops before submission. It leaves the provider tab open for inspection. Each question can create a chat in provider history and consume your normal quota.
+
+The extension checks the visible model or mode label in both tabs. If the label differs, it stops. Auto modes can route to different underlying models. Attachments, tools, account settings, project context and unloaded history do not transfer. Use your own trusted account and verify the active workspace. This preview targets English controls on standard saved chats. Site updates, login prompts, or a streaming pause can interfere with sending or reading a response. Check the new tab before retrying.
+
+Selections, nearby text, drafts and answers stay in local browser extension storage keyed by site and conversation URL. Deleting a thread here leaves the provider’s history intact. The extension requests access to the three chat sites and storage. It has no analytics or separate API keys.
+
+## Windows app
 
 ## Local OpenCode setup
 
@@ -27,7 +43,7 @@ Use Windows x64 with Ollama installed in its default per-user location and runni
 2. Extract opencode.exe to `%LOCALAPPDATA%\Sidequest\OpenCode`. Sidequest checks the executable hash on each run. OpenCode and Ollama are separate downloads.
 3. Open the workspace and send a message. Select a few words in one message and use the shortcut. A side question forks the real OpenCode session using the selected local model. Small models can miss details, especially in long conversations.
 
-## Ask a question
+## Ask in Codex
 
 Select words in a saved Codex chat and press Alt + Shift + Q. Check the title and model in the popup. Press Enter to ask or Shift + Enter for a new line. Sidequest first uses Windows accessibility. If that fails it tries Ctrl+C, which replaces the clipboard.
 
@@ -43,10 +59,16 @@ For threads created before the map existed, open Saved, choose the thread, click
 
 Sidequest reads the visible Codex title, model and accessible text locally. It checks the parent again before sending. A question uses Codex quota and a temporary read-only fork with the selected passage and side history. Only saved local Codex chats with readable history and an identifiable model are supported. The OpenCode workspace uses a separate CLI profile with the Ollama provider on loopback. Session history and archived forks can remain under %LOCALAPPDATA%\Sidequest\OpenCode after you delete a marker.
 
-Replies, selections and nearby text are stored in plain SQLite files under %LOCALAPPDATA%\Margin. Anyone with access to your Windows profile can read them. Delete removes a local subchat and its marker. Quit discards unsaved drafts. To uninstall, quit Sidequest and remove the Sidequest Desktop Start menu shortcut and %LOCALAPPDATA%\Programs\Sidequest. Keep the separate data folder if you want to keep saved forks.
+Replies, selections and nearby text are stored in plain SQLite files under %LOCALAPPDATA%\Margin. Anyone with access to your Windows profile can read them. Delete removes a local subchat and its marker. Quit discards unsaved drafts. To uninstall, quit Sidequest and remove the Sidequest Desktop and Sidequest Setup shortcuts and %LOCALAPPDATA%\Programs\Sidequest. Keep the separate data folder if you want to keep saved forks.
 
 ## Build
 
 From the repository root with a standard Windows x64 CPython 3.13 installation, run `python installer/build.py`. The build uses the .NET Framework C# compiler, writes an archive under work and places SidequestSetup.exe one directory above the repository. Run `python margin.py` for development.
 
 This independent project uses Windows accessibility and local CLI interfaces that may change between releases. The installer includes the Python license and bundled runtime notices. Codex, OpenCode and Ollama belong to their respective projects.
+
+## Verification
+
+Run `node tests/browser.cjs` with Playwright and Chromium available. Set `SIDEQUEST_CHROMIUM` to select a local Chromium executable. The test loads the unpacked extension in an isolated profile with synthetic provider pages and a blocked network proxy. It checks repeated words, the submitted context, reply persistence, model mismatch, deletion across tabs and navigation. The hosted demo uses prewritten answers.
+
+The release checks also exercised synthetic parent and child conversations directly in the three live provider UIs. Chrome restricted automated installation into the signed-in profile, so the complete extension run used fixtures. Edge has not been tested.

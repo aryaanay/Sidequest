@@ -1,0 +1,6 @@
+{
+  "name": "sidequest-opencode",
+  "private": true,
+  "type": "module",
+  "exports": { "./tui": "./tui.mjs" }
+}

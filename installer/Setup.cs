@@ -18,7 +18,7 @@ class Setup {
         folder=Path.Combine(home,"app-"+BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","").Substring(0,16));
       }
       stream.Position=0;
-      if(!quiet && MessageBox.Show("Install Sidequest for this Windows user?\n\nIncludes Python and Tk. Connect to Codex with a signed-in CLI or set up OpenCode and Ollama separately. Adds a Start menu shortcut. No automatic startup.\n\n"+home,"Sidequest Setup",MessageBoxButtons.OKCancel)!=DialogResult.OK)return 1;
+      if(!quiet && MessageBox.Show("Install Sidequest for this Windows user?\n\nIncludes desktop, browser and OpenCode files, Python and Tk. Adds two Start menu shortcuts. Browser and terminal activation are separate. No automatic startup.\n\n"+home,"Sidequest Setup",MessageBoxButtons.OKCancel)!=DialogResult.OK)return 1;
       Directory.CreateDirectory(home);
       if(!Directory.Exists(folder)){
         string staging=Path.Combine(home,"setup-"+Guid.NewGuid().ToString("N"));
@@ -44,8 +44,15 @@ class Setup {
     shortcut.Arguments="-B \""+Path.Combine(folder,"margin.py")+"\"";
     shortcut.Description="Sidequest for Codex and OpenCode";
     shortcut.Save();
-    if(!quiet && MessageBox.Show("Installed. Open Sidequest now?","Sidequest Setup",MessageBoxButtons.YesNo)==DialogResult.Yes)
-       Process.Start(new ProcessStartInfo(exe,shortcut.Arguments){WorkingDirectory=folder});
+    string guide=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),"Sidequest Setup.lnk");
+    dynamic wizard=shell.CreateShortcut(guide);
+    if(File.Exists(guide)&&!((string)wizard.TargetPath).StartsWith(home+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw new IOException("Setup shortcut already in use.");
+    wizard.TargetPath=exe;
+    wizard.WorkingDirectory=folder;
+    wizard.Arguments="-B \""+Path.Combine(folder,"connect.py")+"\"";
+    wizard.Description="Connect Sidequest to your apps";
+    wizard.Save();
+    if(!quiet)Process.Start(new ProcessStartInfo(exe,(string)wizard.Arguments){WorkingDirectory=folder});
     return 0;
   } catch(Exception ex){
     if(!quiet)MessageBox.Show(ex.Message,"Sidequest Setup");
