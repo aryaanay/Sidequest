@@ -1,4 +1,5 @@
 """Run with Python 3. Uses verified OpenCode, configured local Ollama, and synthetic text."""
+import argparse
 import base64
 import hashlib
 import json
@@ -39,6 +40,10 @@ def until_ready(fn):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--terminal", action="store_true", help="Open the interactive TUI on the synthetic parent")
+    parser.add_argument("--plugin", type=Path, default=ROOT / "opencode")
+    args = parser.parse_args()
     with CLI.open("rb") as binary:
         assert hashlib.file_digest(binary, "sha256").hexdigest() == DIGEST
     with tempfile.TemporaryDirectory(prefix="sidequest-opencode-") as tmp:
@@ -71,6 +76,11 @@ def main():
                 "models": {name: {"name": name, "limit": {"context": 8192, "output": 4096}} for name in MODELS},
             }},
         }), encoding="utf-8")
+        if args.terminal:
+            cfg = home / "opencode"
+            cfg.mkdir(exist_ok=True)
+            (cfg / "cli.json").write_text(json.dumps({"plugins": [args.plugin.resolve().as_posix()]}))
+            env.update(OPENCODE_CONFIG_DIR=str(cfg), TERM="xterm-256color", COLORTERM="truecolor")
         ollama = None
 
         def tags():
@@ -100,19 +110,23 @@ def main():
                         until_ready(lambda: request(url + "/api/info", auth=auth))
                         print("OpenCode server ready", flush=True)
                         if not restarting:
-                            for bird in ["puffin", "heron"]:
+                            for bird in (["puffin"] if args.terminal else ["puffin", "heron"]):
                                 model = MODELS[0]
                                 print("Starting", bird, model, flush=True)
                                 run = subprocess.run([
                                     CLI, "run", "--server", url, "--format", "json", "--model", "ollama/" + model,
-                                    "--", f"The test bird is a {bird}. Reply with OK only.",
+                                    "--", f"The test bird is a {bird}. What color is snow? Answer in one word.",
                                 ], env=env, cwd=home, timeout=120, capture_output=True)
                                 assert run.returncode == 0, (run.stdout, run.stderr)
                                 output = run.stdout
                                 events = [json.loads(line) for line in output.splitlines() if line.startswith(b"{")]
                                 ids.append(next(event["sessionID"] for event in events if event["type"] == "text"))
+                        if args.terminal:
+                            subprocess.run([CLI, "--server", url, "--session", ids[0]],
+                                           cwd=home, env=env, timeout=900, check=True)
+                            return
                         subprocess.run(["node", ROOT / "tests/opencode-integration.mjs", url,
-                                        *ids, home / "test-saved.json", MODELS[1]], env=env, check=True, timeout=200)
+                                        *ids, home / "test-saved.json", MODELS[1]], env=env, check=True, timeout=380)
                     finally:
                         server.terminate()
                         server.wait(timeout=10)

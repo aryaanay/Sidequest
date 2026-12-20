@@ -1,4 +1,5 @@
 export function bindSidequest(context) {
+  const unwrap = response => response?.data ?? response
   const { client, data, ui, renderer } = context
   const [saved, save] = context.storage.store("branches", { initial: { entries: {} } })
   let busy = false
@@ -15,7 +16,7 @@ export function bindSidequest(context) {
   // The server's v2 config API returns the documents contributing to the location.
   async function verifyLocal(sessionID, model) {
     if (model?.providerID !== "ollama" || !model.modelID) return false
-    const session = (await client.session.get({ sessionID })).data
+    const session = unwrap(await client.session.get({ sessionID }))
     const directory = session?.location?.directory
     if (!directory) return false
     const config = await client.config.get({ location: { directory } })
@@ -67,7 +68,7 @@ export function bindSidequest(context) {
       if (activeSession() !== parent || !sameModel(model, ui.model.current()) || data.session.status(parent) !== "idle") {
         return notice("The chat changed. Run Sidequest again.")
       }
-      const child = (await client.session.fork({ sessionID: parent })).data
+      const child = unwrap(await client.session.fork({ sessionID: parent }))
       if (!child?.id || child.id === parent || (child.fork?.sessionID ?? child.parentID) !== parent) throw new Error("Unexpected fork")
       await save((draft) => {
         draft.entries[child.id] = { id: child.id, parent, passage, question, model }
@@ -78,7 +79,7 @@ export function bindSidequest(context) {
         sessionID: child.id,
         model: { providerID: model.providerID, id: model.modelID, variant: model.variant },
       })
-      const ready = (await client.session.get({ sessionID: child.id })).data
+      const ready = unwrap(await client.session.get({ sessionID: child.id }))
       if (ready?.model?.providerID !== model.providerID || ready.model.id !== model.modelID ||
           (ready.model.variant ?? "default") !== (model.variant ?? "default") ||
           ready.permissions?.length !== 1 || ready.permissions[0].effect !== "deny" ||
@@ -89,7 +90,7 @@ export function bindSidequest(context) {
         sessionID: child.id,
         text: "Passage from the parent chat (quoted for context):\n" + passage + "\n\nQuestion:\n" + question,
       })
-      if (queued.data?.sessionID !== child.id) throw new Error("Unexpected prompt target")
+      if (unwrap(queued)?.sessionID !== child.id) throw new Error("Unexpected prompt target")
       notice("Branch saved. Use /sidequests to open it.")
     } catch {
       notice("OpenCode could not complete the branch. Check /sidequests for any saved fork.")
@@ -113,7 +114,7 @@ export function bindSidequest(context) {
     const chosen = await ui.dialog.select({ title: "Saved sidequests", options })
     if (!chosen || current !== activeSession()) return
     try {
-      const existing = (await client.session.get({ sessionID: chosen })).data
+      const existing = unwrap(await client.session.get({ sessionID: chosen }))
       if (existing?.id === chosen) open(chosen)
     } catch {
       notice("The saved chat is unavailable on this OpenCode server.")

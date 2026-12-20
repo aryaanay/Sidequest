@@ -21,6 +21,8 @@ Windows x64 users can run the unsigned **SidequestSetup.exe** once. Open **Sideq
 
 [Sidequest for agents](skills/sidequest/SKILL.md) works with a quoted passage in the current chat. Ask a question, then try **show my sidequests**, **reopen #1**, or **back**. Export the Markdown index before switching chats. This version needs no installation or browser access and has no popup.
 
+![The Sidequest extension answering a question in a sample conversation](docs/store/sidequest.png)
+
 ## Browser setup
 
 1. Copy the browser path from Setup. For a browser-only install, [download the extension ZIP](https://github.com/aryaanay/Sidequest/releases/latest/download/Sidequest-browser.zip) instead. Extract it to a permanent folder.
@@ -76,3 +78,9 @@ This independent project uses Windows accessibility and local CLI interfaces tha
 Run `node tests/browser.cjs` with Playwright and Chromium available. Set `SIDEQUEST_CHROMIUM` to select a local Chromium executable. The test loads the unpacked extension in an isolated profile with synthetic provider pages and a blocked network proxy. It checks repeated words, the submitted context, reply persistence, model mismatch, deletion across tabs and navigation. The hosted demo uses prewritten answers.
 
 The release checks also exercised synthetic parent and child conversations directly in the three live provider UIs. Chrome restricted automated installation into the signed-in profile, so the complete extension run used fixtures. Edge has not been tested.
+
+## Chrome Web Store status
+
+[Extension privacy policy](https://aryaanay.github.io/Sidequest/privacy.html) · [Chrome publishing checklist](browser/STORE.md)
+
+The extension is currently distributed as an unpacked preview. A Chrome Web Store listing has not been approved. Only use the official release files.

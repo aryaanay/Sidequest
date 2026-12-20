@@ -7,7 +7,7 @@ const fixtures=[
  ['https://gemini.google.com','/app/parent','/app','<model-response>BODY</model-response>','<button aria-label="Open mode picker, currently Fast">Fast</button>','<rich-textarea><div contenteditable="true"></div><div contenteditable="true" class="ql-clipboard"></div></rich-textarea>','class="send-button"']
 ]
 ;(async()=>{
- const dir=path.resolve('browser')
+ const dir=path.resolve(process.env.SIDEQUEST_EXTENSION||'browser')
  const ctx=await chromium.launchPersistentContext('',{channel:'chromium',executablePath:process.env.SIDEQUEST_CHROMIUM,headless:true,args:['--proxy-server=http://127.0.0.1:1','--disable-extensions-except='+dir,'--load-extension='+dir]})
  try{
   for(const [base,parent,home,msg,model,editor,button] of fixtures){

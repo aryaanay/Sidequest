@@ -7,7 +7,7 @@ work=Path('work').resolve()
 work.mkdir(exist_ok=True)
 assert sys.version_info[:2]==(3,13)
 with zipfile.ZipFile(work/'margin.zip','w',zipfile.ZIP_DEFLATED) as z:
-    for folder,patterns in [('browser',('*.js','manifest.json','*.css')),('opencode',('*.mjs','package.json','README.md'))]:
+    for folder,patterns in [('browser',('*.js','manifest.json','*.css','icon*.png')),('opencode',('*.mjs','package.json','README.md'))]:
         files=[f for pattern in patterns for f in (d/folder).glob(pattern)]
         assert files,folder
         with zipfile.ZipFile(out/('Sidequest-'+folder+'.zip'),'w',zipfile.ZIP_DEFLATED) as bundle:

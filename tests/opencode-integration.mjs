@@ -10,7 +10,7 @@ export async function call(path, body, method = body === undefined ? "GET" : "PO
     headers: { authorization: auth, "content-type": "application/json" },
     method,
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(120000),
+    signal: AbortSignal.timeout(180000),
   })
   if (!r.ok) console.error(path, r.status, await r.clone().text())
   assert(r.ok, path + " " + r.status)
@@ -75,14 +75,14 @@ if (first) {
     assert.equal(saved.entries[active]?.parent, first)
     console.log("Reopened each persisted branch after restart")
   } else {
-    inputs.push("The test bird is a puffin", "Which bird? One word.")
+    inputs.push("The test bird is a puffin", "Which bird is named in the quoted passage? Respond with only the bird name.")
     await ask.run()
     assert.deepEqual(notices, ["Branch saved. Use /sidequests to open it."])
     assert.equal(active, first)
     const firstBranch = Object.values(saved.entries)[0]
     active = second
     model = { providerID: "ollama", modelID: secondModel }
-    inputs.push("The test bird is a heron", "Which bird? One word.")
+    inputs.push("The test bird is a heron", "Which bird is named in the quoted passage? Respond with only the bird name.")
     await ask.run()
     assert.equal(notices.at(-1), "Branch saved. Use /sidequests to open it.")
     assert.equal(active, second)
@@ -94,7 +94,7 @@ if (first) {
       const reply = child.find((message) => message.type === "assistant")
       assert(reply?.content.some((part) => part.type === "text" && part.text.toLowerCase().includes(bird)), JSON.stringify(child))
       const source = (await call("session/" + parent + "/message")).data
-      assert(!source.some((message) => message.text?.includes("Which bird?")))
+      assert(!source.some((message) => message.text?.includes("Which bird is named")))
       assert(reply.model?.id === branch.model.modelID, JSON.stringify(reply))
     }
     console.log("Two native forks answered using each chat and the captured model")
