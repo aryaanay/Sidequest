@@ -17,6 +17,10 @@ Windows x64 users can run the unsigned **SidequestSetup.exe** once. Open **Sideq
 | OpenCode terminal | [Terminal plugin and compatibility notes](opencode/README.md). Experimental, for local Ollama configurations. |
 | Sidequest’s local workspace | Choose **Saved → OpenCode** in Sidequest Desktop. Follow [local setup](#local-opencode-setup). |
 
+## Prefer a text-only side thread?
+
+[Sidequest for agents](skills/sidequest/SKILL.md) works with a quoted passage in the current chat. Ask a question, then try **show my sidequests**, **reopen #1**, or **back**. Export the Markdown index before switching chats. This version needs no installation or browser access and has no popup.
+
 ## Browser setup
 
 1. Copy the browser path from Setup. For a browser-only install, [download the extension ZIP](https://github.com/aryaanay/Sidequest/releases/latest/download/Sidequest-browser.zip) instead. Extract it to a permanent folder.

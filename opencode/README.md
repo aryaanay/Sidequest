@@ -19,3 +19,15 @@ client. See [OpenCode CLI plugins](https://opencode.ai/docs/cli/plugins/).
 OpenCode stores the child session, and its TUI storage remembers which passage
 and question created it. Sidequest asks on a configured loopback Ollama model.
 Follow-up turns in the reopened fork use OpenCode's own composer and settings.
+
+## Verification
+
+`python -B tests/opencode-live.py` runs synthetic chats against the pinned
+Windows OpenCode binary and local Ollama. The test drives the plugin through
+a fixture for the TUI context, checks both native replies, and reopens saved
+forks after restarting the OpenCode server. Set `SIDEQUEST_TEST_SECOND_MODEL`
+to an additional installed Ollama model to test changing model IDs.
+
+The native terminal check covered loading the plugin, finding its command,
+and opening both dialogs. The terminal run stopped at provider validation.
+The two-model test with Qwen3-VL did not complete within the test timeout.

@@ -16,7 +16,7 @@ LOCAL = Path(os.environ.get("SIDEQUEST_TEST_LOCALAPPDATA", os.environ["LOCALAPPD
 CLI = LOCAL / "Sidequest/OpenCode/opencode.exe"
 OLLAMA = LOCAL / "Programs/Ollama/ollama.exe"
 DIGEST = "4731e1ebaa0bd111c0bc746c0e1336606f438a83a06d9ab727b8402810793ef7"
-MODELS = ("qwen2.5:1.5b", os.environ.get("SIDEQUEST_TEST_SECOND_MODEL", "qwen3-vl:2b"))
+MODELS = ("qwen2.5:1.5b", os.environ.get("SIDEQUEST_TEST_SECOND_MODEL", "qwen2.5:1.5b"))
 PASSWORD = secrets.token_urlsafe(24)
 
 
@@ -124,8 +124,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-
-
-

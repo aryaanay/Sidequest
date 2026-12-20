@@ -97,9 +97,6 @@ if (first) {
       assert(!source.some((message) => message.text?.includes("Which bird?")))
       assert(reply.model?.id === branch.model.modelID, JSON.stringify(reply))
     }
-    console.log("Two native forks answered with the switched parent and model")
+    console.log("Two native forks answered using each chat and the captured model")
   }
 }
-
-
-
