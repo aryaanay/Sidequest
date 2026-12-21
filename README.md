@@ -77,7 +77,7 @@ This independent project uses Windows accessibility and local CLI interfaces tha
 
 Run `node tests/browser.cjs` with Playwright and Chromium available. Set `SIDEQUEST_CHROMIUM` to select a local Chromium executable. The test loads the unpacked extension in an isolated profile with synthetic provider pages and a blocked network proxy. It checks repeated words, the submitted context, reply persistence, model mismatch, deletion across tabs and navigation. The hosted demo uses prewritten answers.
 
-In signed-in Chrome, ChatGPT and Gemini returned answers inside the popup. ChatGPT also restored the highlight and saved answer after reload. Claude answered in the separate chat, but the popup timed out. The recovery test now replaces the Claude page after submission and verifies the returned answer in isolated Chromium. Edge has not been tested.
+In signed-in Chrome, Sidequest 0.2.3 returned answers in the popup on ChatGPT, Claude and Gemini using synthetic conversations. ChatGPT also restored the exact highlight, reply count and saved answer after reload. An earlier Claude run timed out. A fresh question succeeded after the recovery update. The isolated Claude test forces a full page replacement after submission to check recovery without resending. Edge has not been tested.
 
 ## Chrome Web Store status
 
