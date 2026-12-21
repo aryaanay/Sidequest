@@ -43,7 +43,9 @@ const fixtures=[
    await p.keyboard.press('Enter')
    if(process.env.CAPTURE)await p.screenshot({path:path.join(process.env.CAPTURE,'waiting.png')})
    const child=await tab
-   await child.waitForURL(base+parent+'-side',{timeout:12500})
+   // The fixture uses pushState. Wait for its submit handler, independent of load events.
+   await child.locator('body[data-submitted]').waitFor({state:'attached',timeout:30000})
+   assert.equal(child.url(),base+parent+'-side')
    const prompt=await child.locator('body').getAttribute('data-submitted')
    const payload=JSON.parse(prompt.slice(prompt.indexOf('{'),prompt.lastIndexOf('}')+1))
    assert.deepEqual(payload,{visibleChat:['The blue winged bird has a blue wing and a red tail.'],partialContext:false,passage:'blue wing',sideHistory:[]})
