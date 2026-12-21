@@ -1,8 +1,25 @@
 (() => {
  if (window.top !== window) return
  const host=document.createElement('div')
- document.body.append(host)
  const root=host.attachShadow({mode:'closed'})
+ // Chat sites can redirect keystrokes to their composer in window capture.
+ // Outside a closed shadow tree the event target is the host, not the textarea.
+ let escapePanel
+ function keepEditorFocus(event){
+   if(event.target!==host)return
+   const input=root.activeElement
+   if(input?.tagName!=='TEXTAREA')return
+   event.stopImmediatePropagation()
+   if(event.type!=='keydown'||!event.isTrusted||event.isComposing)return
+   if(event.key==='Escape')escapePanel()
+   else if(event.key==='Enter')input.onkeydown?.(event)
+ }
+ for(const type of ['keydown','keyup','keypress','paste','cut','copy','beforeinput'])
+   window.addEventListener(type,keepEditorFocus,true)
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true})
+ else mount()
+ function mount(){
+ document.body.append(host)
  root.innerHTML=`<style>
  :host{all:initial;position:fixed;right:16px;top:78px;z-index:2147483646;font:14px/1.5 "Segoe UI",system-ui;color:var(--ink);--bg:#faf9f5;--ink:#181713;--soft:#eeeae1;--muted:#58586e;--accent:#714607;--on:white;--line:#ddddea;--field:white;color-scheme:light dark}
  @media(prefers-color-scheme:dark){:host{--bg:#10100f;--ink:#f6f5fc;--soft:#292925;--muted:#bab9c9;--accent:#ffce79;--on:#221842;--line:#3a3944;--field:#191917}}
@@ -55,30 +72,40 @@
    n.closest('article[data-of]')?.dataset.of
  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
  const send=msg=>chrome.runtime.sendMessage(msg)
+ async function digest(text){
+   const bytes=new TextEncoder().encode(text.replace(/\s+/g,' ').trim())
+   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).join('-')
+ }
  async function deliver(job){
    const beat=setInterval(()=>send({type:'beat'}).catch(()=>{}),10000)
    try{
-     const fresh=()=>location.pathname===site.home && !messages().length && readModel(site)===job.model
-     for(let i=0;i<40 && (!unique(site.editor)||!readModel(site));i++)await sleep(250)
-     await sleep(650)
-     const editor=unique(site.editor)
-     if(!editor || !fresh())throw Error('Open a blank chat with the same model and check sign-in. Nothing sent.')
-     const text=()=>editor.value??editor.innerText
-     if(text().trim())throw Error('A draft exists in the new tab. Nothing sent.')
-     if(!await send({type:'confirm'}))throw Error('The parent chat changed. Nothing sent.')
-     editor.focus()
-     if(editor.tagName==='TEXTAREA'){
-       Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(editor,job.prompt)
-       editor.dispatchEvent(new Event('input',{bubbles:true}))
-     }else document.execCommand('insertText',false,job.prompt)
-     await sleep(550)
-     const button=unique(site.send)
-     const flat=s=>s.replace(/\s+/g,' ').trim()
-     if(!fresh() || !editor.isConnected || flat(text())!==flat(job.prompt) || !button || button.disabled || button.getAttribute('aria-disabled')==='true')
-       throw Error('Could not verify the new draft. Check the provider tab.')
-     if(!await send({type:'confirm'}) || !fresh() || text().trim().replace(/\s+/g,' ')!==flat(job.prompt) || unique(site.send)!==button)
-       throw Error('The source or draft changed. Check the provider tab.')
-     button.click()
+     let draftWaiting=()=>false
+     if(!job.resume){
+       const fresh=()=>location.pathname===site.home && !messages().length && readModel(site)===job.model
+       for(let i=0;i<40 && (!unique(site.editor)||!readModel(site));i++)await sleep(250)
+       await sleep(650)
+       const editor=unique(site.editor)
+       if(!editor || !fresh())throw Error('Open a blank chat with the same model and check sign-in. Nothing sent.')
+       const text=()=>editor.value??editor.innerText
+       if(text().trim())throw Error('A draft exists in the new tab. Nothing sent.')
+       if(!await send({type:'confirm'}))throw Error('The parent chat changed. Nothing sent.')
+       editor.focus()
+       if(editor.tagName==='TEXTAREA'){
+         Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(editor,job.prompt)
+         editor.dispatchEvent(new Event('input',{bubbles:true}))
+       }else document.execCommand('insertText',false,job.prompt)
+       await sleep(550)
+       const button=unique(site.send)
+       const flat=s=>s.replace(/\s+/g,' ').trim()
+       if(!fresh() || !editor.isConnected || flat(text())!==flat(job.prompt) || !button || button.disabled || button.getAttribute('aria-disabled')==='true')
+         throw Error('Could not verify the new draft. Check the provider tab.')
+       if(site.name==='Claude' && !await send({type:'submitted',digest:await digest(job.prompt)}))
+         throw Error('The question expired. Check the provider tab.')
+       if(!await send({type:'confirm'}) || !fresh() || text().trim().replace(/\s+/g,' ')!==flat(job.prompt) || unique(site.send)!==button)
+         throw Error('The source or draft changed. Check the provider tab.')
+       draftWaiting=()=>location.pathname===site.home && text().trim()
+       button.click()
+     }
      let last='',stable=0
      for(let i=0;i<100;i++){
        await sleep(1000)
@@ -86,7 +113,7 @@
        if(model && model!==job.model)throw Error('Model changed. Check the provider tab.')
        if(answers.length>1)throw Error('Unexpected conversation. Check the provider tab.')
        const answer=(answers[0]?.querySelector('message-content')||answers[0])?.innerText.trim()
-       if(i===9 && location.pathname===site.home && text().trim())throw Error('The draft is waiting in the provider tab. Check it before retrying.')
+       if(i===9 && draftWaiting())throw Error('The draft is waiting in the provider tab. Check it before retrying.')
        stable=answer && answer===last && !visible(site.stop).length?stable+1:0
        last=answer
        if(stable>=5 && site.chat.test(location.pathname) && model===job.model){
@@ -99,6 +126,21 @@
    finally{clearInterval(beat)}
  }
  if(location.pathname===site.home)send({type:'ready'}).then(job=>job && deliver(job)).catch(()=>{})
+ // Claude may replace the document after submission. Only read back the
+ // original prompt in the same tab. Never submit a second time.
+ if(site.name==='Claude' && site.chat.test(location.pathname)){
+   const resume=async()=>{
+     const users=visible('[data-testid="user-message"]')
+     if(users.length!==1)return
+     const job=await send({type:'resume',digest:await digest(users[0].innerText)})
+     if(job?.resume)await deliver(job)
+   }
+   send({type:'pending'}).then(async pendingJob=>{
+     if(!pendingJob)return
+     for(let i=0;i<40&&!visible('[data-testid="user-message"]').length;i++)await sleep(250)
+     await resume()
+   }).catch(()=>{})
+ }
  let key='',items=[],selected=null,active=null,open=false,anchor=null,manual=null,status='',pending=false
  chrome.runtime.onMessage.addListener((msg,_sender,reply)=>{
    if(msg.type==='verify')reply(Boolean(pending && items.includes(pending) && locate(pending) && key===path() && msg.key===key && readModel(site)===msg.model))
@@ -322,5 +364,7 @@
    if(path()!==next || previous!==next)return
    key=next;items=data[key]||[];render();marks()
  }
+ escapePanel=close
  route();setInterval(route,300)
+ }
 })()

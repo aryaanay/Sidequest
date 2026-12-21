@@ -19,11 +19,15 @@ const fixtures=[
     if(url.origin!==base)return route.abort()
     const fresh=url.pathname===home
     const html='<style>body{padding:90px;font:20px Arial} [contenteditable]{min-height:32px}</style>'+
+      '<script>window.addEventListener("keydown",e=>{if(e.key.length===1&&!e.altKey)document.querySelector("[contenteditable]").focus()},true)</script>'+
       (fresh&&mismatch?model.replace(/>[^<]+</,'>Different<'):model)+
       (fresh?'':msg.replace('BODY','The blue winged bird has a blue wing and a red tail.'))+
       editor+'<button id="go" '+button+'>Send</button>'+
       '<script>go.onclick=()=>{document.body.dataset.submitted=document.querySelector("[contenteditable]").innerText;history.pushState({},"","'+parent+'-side");document.body.insertAdjacentHTML("beforeend",'+JSON.stringify(msg.replace('BODY','Synthetic reply'))+')}</script>'
-    route.fulfill({contentType:'text/html',body:html})
+    if(base.includes('claude') && url.pathname===parent+'-side'){
+     return route.fulfill({contentType:'text/html',body:model+'<div data-testid="user-message"></div>'+msg.replace('BODY','Synthetic reply')+'<script>document.body.dataset.submitted=document.querySelector("[data-testid=user-message]").innerText=sessionStorage.prompt</script>'})
+    }
+    route.fulfill({contentType:'text/html',body:base.includes('claude') ? html.replace('history.pushState','sessionStorage.prompt=document.body.dataset.submitted;location.replace("/chat/parent-side");return;history.pushState'):html})
    })
    if(base.includes('claude'))await p.setViewportSize({width:390,height:760})
    if(base.includes('gemini'))await p.emulateMedia({colorScheme:'dark'})
@@ -39,6 +43,7 @@ const fixtures=[
    assert.equal(await p.evaluate(()=>[...CSS.highlights.get('sidequest')][0].startOffset),27)
    if(process.env.CAPTURE)await p.screenshot({path:path.join(process.env.CAPTURE,new URL(base).hostname+'.png')})
    await p.keyboard.type('What colour is the tail?')
+   assert.equal(await p.locator('[contenteditable]').first().innerText(),'')
    const tab=ctx.waitForEvent('page',{timeout:12000})
    await p.keyboard.press('Enter')
    if(process.env.CAPTURE)await p.screenshot({path:path.join(process.env.CAPTURE,'waiting.png')})

@@ -51,6 +51,19 @@ chrome.runtime.onMessage.addListener((msg,sender,respond)=>{
       .then(ok=>respond(ok===true)).catch(()=>respond(false))
     return true
   }
+  if(site.name==='Claude' && msg.type==='submitted' && job.claimed===sender.documentId){
+    job.digest=msg.digest
+    respond(true)
+    return
+  }
+  if(msg.type==='pending'){respond(Boolean(job.digest));return}
+  if(msg.type==='resume' && job.digest && site.chat.test(url.pathname) &&
+     url.origin+url.pathname!==job.key && msg.digest===job.digest){
+    job.claimed=sender.documentId
+    delete job.digest
+    respond({model:job.model,resume:true})
+    return
+  }
   if(msg.type==='ready' && !job.claimed && url.pathname===site.home){
     job.claimed=sender.documentId
     respond({model:job.model,prompt:job.prompt})

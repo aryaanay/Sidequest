@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Sidequest",
-  "version": "0.2.1",
+  "version": "0.2.3",
   "description": "Select a passage, ask in a separate chat and return to the exact words.",
   "permissions": [
     "storage"
@@ -11,6 +11,7 @@
   },
   "content_scripts": [
     {
+      "run_at": "document_start",
       "matches": [
         "https://chatgpt.com/*",
         "https://claude.ai/*",
