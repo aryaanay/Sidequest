@@ -14,7 +14,7 @@ Windows x64 users can run the unsigned **SidequestSetup.exe** once. Open **Sideq
 | --- | --- |
 | ChatGPT, Claude or Gemini in Chrome | Choose **Copy browser path** in Setup and follow the three steps below. |
 | Codex on Windows | Choose **Open Sidequest**. Requires the Store desktop app, Windows PowerShell, the global npm Codex CLI and ChatGPT Plus sign-in. |
-| OpenCode terminal | [Terminal plugin and compatibility notes](opencode/README.md). Experimental, for local Ollama configurations. |
+| OpenCode terminal | [Terminal plugin and compatibility notes](opencode/README.md). Experimental. Other configured providers require confirmation per fork and may charge for usage. |
 | Sidequest’s local workspace | Choose **Saved → OpenCode** in Sidequest Desktop. Follow [local setup](#local-opencode-setup). |
 
 ## Prefer a text-only side thread?

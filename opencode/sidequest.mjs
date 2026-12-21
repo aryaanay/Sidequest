@@ -39,24 +39,33 @@ export function bindSidequest(context) {
   async function ask() {
     if (busy) return
     const parent = activeSession()
-    const model = ui.model.current()
+    const model = { ...ui.model.current() }
+    if (!model.providerID || !model.modelID) return notice("Select an OpenCode model first.")
     if (!parent) return notice("Open a chat first.")
     busy = true
     try {
       const selected = renderer.getSelection?.()?.getSelectedText?.()
-      const passage = (selected || await ui.dialog.prompt({
-        title: "Paste a passage from this chat",
-      }))?.trim()
+      await data.session.message.sync(parent)
+      if (activeSession() !== parent) return
+      const texts = data.session.message.list(parent).map(message => {
+        if (message.type === "user") return message.text
+        if (message.type === "assistant") return message.content
+          .filter(part => part.type === "text").map(part => part.text).join("\n")
+      }).filter(text => typeof text === "string" && text.trim())
+      let passage = selected?.trim()
+      if (!passage) {
+        const lines = texts.flatMap(text => text.split(/\r?\n/).map(line => line.trim()).filter(Boolean))
+        const index = await ui.dialog.select({
+          title: "Choose a line or enter a passage",
+          options: [{ title: "Enter exact words", value: "manual" },
+            ...lines.map((line, i) => ({ title: line.slice(0, 160), value: String(i) })).reverse()],
+        })
+        if (!index) return
+        passage = index === "manual" ? (await ui.dialog.prompt({ title: "Enter a passage from this chat" }))?.trim() : lines[index]
+      }
       if (!passage) return
       if (passage.length > 6000) return notice("Select a passage of up to 6,000 characters.")
-      await data.session.message.sync(parent)
-      const messages = data.session.message.list(parent)
-      const matches = messages.filter((message) => {
-        if (message.type !== "assistant" && message.type !== "user") return false
-        const content = message.type === "user" ? message.text :
-          message.content.filter((part) => part.type === "text").map((part) => part.text).join("\n")
-        return typeof content === "string" && normalize(content).includes(normalize(passage))
-      })
+      const matches = texts.filter(text => normalize(text).includes(normalize(passage)))
       if (matches.length !== 1) return notice("Choose a passage that appears in exactly one loaded message.")
       const question = (await ui.dialog.prompt({ title: "Ask about this passage" }))?.trim()
       if (!question) return
@@ -64,7 +73,16 @@ export function bindSidequest(context) {
       if (activeSession() !== parent || !sameModel(model, ui.model.current()) || data.session.status(parent) !== "idle") {
         return notice("The chat changed or is still running. Try again in an idle chat.")
       }
-      if (!await verifyLocal(parent, model)) return notice("Select a configured loopback Ollama model to ask.")
+      if (!await verifyLocal(parent, model)) {
+        const target = [model.providerID, model.modelID].join("/")
+        if (target.length > 160 || /[\p{Cc}\p{Cf}]/u.test(target)) return notice("Cannot display the provider safely.")
+        const decision = await ui.dialog.select({
+          title: "Send chat history and question? Charges may apply.",
+          options: [{ title: "Cancel", value: "cancel" },
+            { title: "Send once to " + target, value: "send" }],
+        })
+        if (decision !== "send") return
+      }
       if (activeSession() !== parent || !sameModel(model, ui.model.current()) || data.session.status(parent) !== "idle") {
         return notice("The chat changed. Run Sidequest again.")
       }

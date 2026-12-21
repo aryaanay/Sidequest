@@ -63,7 +63,7 @@ def main():
         "Sign in to the Codex CLI with Plus. Open a saved desktop chat, select a passage and press Alt + Shift + Q.",
         [("Open Sidequest", launch)])
     row("OpenCode terminal",
-        "Use the plugin with local Ollama. Follow the setup guide for your CLI version. The desktop app also has a separate local workspace.",
+        "Use the selected OpenCode model. Check the provider before sharing chat history. The separate desktop workspace uses local Ollama.",
         [("Copy plugin path", lambda: copy("opencode")), ("Setup guide", lambda: webbrowser.open("https://github.com/aryaanay/Sidequest/tree/main/opencode"))])
     status = label(window, "Reopen this window from Start → Sidequest Setup.", 10, muted)
     window.mainloop()

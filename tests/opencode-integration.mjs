@@ -51,7 +51,7 @@ if (first) {
       model: { current: () => model },
       dialog: {
         prompt: async () => inputs.shift(),
-        select: async ({ options }) => options[0].value,
+        select: async ({ options }) => options[0].value === "cancel" ? options[1].value : options[0].value,
       },
       toast: { show: ({ message }) => notices.push(message) },
     },
@@ -81,7 +81,7 @@ if (first) {
     assert.equal(active, first)
     const firstBranch = Object.values(saved.entries)[0]
     active = second
-    model = { providerID: "ollama", modelID: secondModel }
+    model = { providerID: "local-test", modelID: secondModel }
     inputs.push("The test bird is a heron", "Which bird is named in the quoted passage? Respond with only the bird name.")
     await ask.run()
     assert.equal(notices.at(-1), "Branch saved. Use /sidequests to open it.")
@@ -95,6 +95,7 @@ if (first) {
       assert(reply?.content.some((part) => part.type === "text" && part.text.toLowerCase().includes(bird)), JSON.stringify(child))
       const source = (await call("session/" + parent + "/message")).data
       assert(!source.some((message) => message.text?.includes("Which bird is named")))
+      assert.equal(reply.model?.providerID, branch.model.providerID)
       assert(reply.model?.id === branch.model.modelID, JSON.stringify(reply))
     }
     console.log("Two native forks answered using each chat and the captured model")

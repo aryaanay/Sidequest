@@ -68,12 +68,16 @@ def main():
         config = home / "opencode.json"
         env["OPENCODE_CONFIG"] = str(config)
         config.write_text(json.dumps({
-            "permission": {"*": "deny"}, "enabled_providers": ["ollama"],
+            "permission": {"*": "deny"}, "enabled_providers": ["ollama", "local-test"],
             "model": f"ollama/{MODELS[0]}", "small_model": f"ollama/{MODELS[0]}",
             "provider": {"ollama": {
                 "npm": "@ai-sdk/openai-compatible", "name": "Ollama",
                 "options": {"baseURL": "http://127.0.0.1:11434/v1"},
                 "models": {name: {"name": name, "limit": {"context": 8192, "output": 4096}} for name in MODELS},
+            }, "local-test": {
+                "npm": "@ai-sdk/openai-compatible", "name": "Local Test",
+                "options": {"baseURL": "http://127.0.0.1:11434/v1"},
+                "models": {MODELS[1]: {"name": "Sidequest Test", "limit": {"context": 8192, "output": 4096}}},
             }},
         }), encoding="utf-8")
         if args.terminal:

@@ -2,22 +2,21 @@
 
 Sidequest runs in the OpenCode 2.6.4 terminal client. It uses the open
 session and selected prompt model each time you ask a question. Keep the
-OpenCode server on your computer and use the Ollama OpenAI-compatible
-provider at `http://127.0.0.1:11434/v1`.
+OpenCode server on your computer. Use a model configured in OpenCode.
 
 Add the absolute path to this directory to the `plugins` array in your
 OpenCode `cli.json`, keeping the existing entries. Restart the terminal
 client. See [OpenCode CLI plugins](https://opencode.ai/docs/build/plugins/cli/).
 
 1. In an idle chat, select text from a message or copy a passage.
-2. Run `/sidequest` or press `Alt+Shift+Q`. Paste the passage if prompted.
+2. Run `/sidequest` or press `Alt+Shift+Q`. If selection clears, choose a line or enter exact words.
 3. Enter your question. Sidequest creates a native fork containing the parent
    history and sends the question and quoted passage to that fork.
 4. Run `/sidequests` from the parent to open a saved fork. From the fork, run
    the same command and choose **Return to parent**.
 
 OpenCode stores the child session, and its TUI storage remembers which passage
-and question created it. Sidequest asks on a configured loopback Ollama model.
+and question created it. The verified loopback Ollama configuration runs directly. Other models require confirmation for each fork. Your configured provider can receive the parent history and charge your account. Cancel if you do not trust the endpoint.
 Follow-up turns in the reopened fork use OpenCode's own composer and settings.
 
 ## Verification on Windows
@@ -29,10 +28,14 @@ $env:SIDEQUEST_TEST_SECOND_MODEL = 'qwen3-vl:2b'
 python -B tests/opencode-live.py --terminal
 ```
 
-1. In the synthetic parent, run `/sidequest` and enter `The test bird is a puffin`. Ask which bird the passage names. Use `/sidequests` to open the saved answer. Check the model beside the answer.
-2. Run `/sidequests`, choose **Return to parent**, then use `/models` to select qwen3-vl:2b. Repeat with a differently worded question. Both branches should appear, and the new answer should show the new model. Check the parent still has only its original exchange.
+1. In the synthetic parent, run `/sidequest` and choose **Enter exact words**. Enter `The test bird is a puffin`. Ask which bird the passage names. Use `/sidequests` to open the saved answer. Check the model beside the answer.
+2. Run `/sidequests`, choose **Return to parent**, then use `/models` to select **Sidequest Test** under **Local Test**. Choose the default variant if prompted. Run `/sidequest`, search for puffin and choose the matching line. Ask a second question. Check that Cancel is first and select Send once for the local test provider. Both branches should appear, and the new answer should show the new model. Check the parent still has only its original exchange.
 3. Quit the terminal. The fixture removes its profile. To test a packaged plugin, add `--plugin` followed by the extracted plugin directory.
 
-Run the same command without `--terminal` to exercise two synthetic parent chats through a test client against the real server. It checks parent IDs, distinct model routing, answer content, parent isolation and reopening saved forks after a server restart. The restart test uses file-backed test storage.
+Run the same command without `--terminal` to exercise two synthetic parent chats through a test client against the real server. It checks parent IDs, provider and model routing, answer content, parent isolation and reopening saved forks after a server restart. The restart test uses file-backed test storage.
 
-Verified on 2.6.4 with qwen2.5:1.5b and qwen3-vl:2b. Other providers, the standalone OpenCode desktop GUI and remote servers are outside this plugin's tested scope. The terminal may clear the text selection when you open the command. Use the passage prompt in that case. If the Windows global shortcut is running, use the slash commands.
+## Coverage
+
+OpenCode 2.6.4 returned answers with qwen2.5:1.5b through both `ollama` and `local-test`. These are distinct provider configurations backed by the same local OpenAI-compatible endpoint. The earlier two-model test also exercised qwen3-vl:2b on Ollama. Run `node tests/opencode-providers.mjs` for simulated checks of cancellation, selection, provider changes and model mismatches.
+
+Hosted providers have not been tested with live accounts. OpenCode handles authentication, routing and billing. A local endpoint can itself forward requests. Only use configurations you trust. The standalone OpenCode desktop GUI and remote servers are untested. If the Windows global shortcut is running, use the slash commands.
