@@ -40,6 +40,10 @@ OpenCode 2.6.4 returned answers with qwen2.5:1.5b through both `ollama` and `loc
 
 Hosted providers have not been tested with live accounts. OpenCode handles authentication, routing and billing. A local endpoint can itself forward requests. Only use configurations you trust. The standalone OpenCode desktop GUI and remote servers are untested. If the Windows global shortcut is running, use the slash commands.
 
+## Hosted free-tier check
+
+OpenCode 2.6.4 reached the hosted OpenCode provider with Big Pickle and DeepSeek V4.1 Flash Free in separate disposable profiles. Each profile enabled only the named model and used no provider credentials. Both synthetic parent requests returned HTTP 429 with OpenCode's free-usage-limit error, so the test stopped before creating a Sidequest fork. Hosted end-to-end verification is pending. Check the current [OpenCode model list](https://opencode.ai/docs/console/models/) before trying again. Free model availability and quota can change.
+
 ## If a hosted provider fails
 
 OpenCode supplies the provider account and model. Check that the intended connection is already configured and that the model appears under `/models`. The confirmation names the captured provider and model. Cancel if the target is unexpected or you have not checked its pricing.
