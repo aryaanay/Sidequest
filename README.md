@@ -4,7 +4,7 @@
 
 Select the line that raised a question. Ask it there, keep reading, and come back through the gold reply marker.
 
-**[Get Sidequest for Windows](https://github.com/aryaanay/Sidequest/releases/latest/download/SidequestSetup.exe)** · **[Try the interactive demo](https://aryaanay.github.io/Sidequest/)** · [All downloads and checksums](https://github.com/aryaanay/Sidequest/releases/latest)
+**[Download for Chrome](https://github.com/aryaanay/Sidequest/releases/latest/download/Sidequest-browser.zip)** · **[Try the interactive demo](https://aryaanay.github.io/Sidequest/)** · [All downloads and checksums](https://github.com/aryaanay/Sidequest/releases/latest)
 
 ## Choose your app
 
@@ -12,7 +12,7 @@ Windows x64 users can run the unsigned **SidequestSetup.exe** once. Open **Sideq
 
 | Where you chat | Get started |
 | --- | --- |
-| ChatGPT, Claude or Gemini in Chrome | Choose **Copy browser path** in Setup and follow the three steps below. |
+| ChatGPT, Claude or Gemini in Chrome | Download the browser ZIP and follow [Browser setup](#browser-setup). |
 | Codex on Windows | Choose **Open Sidequest**. Requires the Store desktop app, Windows PowerShell, the global npm Codex CLI and ChatGPT Plus sign-in. |
 | OpenCode terminal | [Terminal plugin and compatibility notes](opencode/README.md). Experimental. Other configured providers require confirmation per fork and may charge for usage. |
 | Sidequest’s local workspace | Choose **Saved → OpenCode** in Sidequest Desktop. Follow [local setup](#local-opencode-setup). |
@@ -25,11 +25,11 @@ Windows x64 users can run the unsigned **SidequestSetup.exe** once. Open **Sideq
 
 ## Browser setup
 
-1. Copy the browser path from Setup. For a browser-only install, [download the extension ZIP](https://github.com/aryaanay/Sidequest/releases/latest/download/Sidequest-browser.zip) instead. Extract it to a permanent folder.
-2. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`. For Edge, use `edge://extensions`. Chrome requires this approval for the unpacked preview.
-3. Refresh a saved chat on chatgpt.com, claude.ai or gemini.google.com. Select words within one message. Click **Ask here** or press **Alt + Shift + S**. Drag the header to move the popup. **Saved** lists your threads and the dots jump to loaded passages.
+1. [Download Sidequest-browser.zip](https://github.com/aryaanay/Sidequest/releases/latest/download/Sidequest-browser.zip) and extract it to a folder you plan to keep.
+2. In Chrome, open `chrome://extensions`. Turn on **Developer mode**, choose **Load unpacked** and select the extracted folder containing `manifest.json`.
+3. Refresh a saved chat on chatgpt.com, claude.ai or gemini.google.com. Select text within one message and click **Ask here** or press **Alt + Shift + S**. Open **Saved** to revisit threads, or click a marker to jump to its passage.
 
-Use the same extension folder when upgrading to preserve local storage. The browser shortcut also accepts Alt + Shift + Q when the Windows app is closed.
+If you used the Windows installer, **Copy browser path** gives you the folder to select in step 2. To update an existing unpacked install, close active Sidequest questions, extract the new files over the same folder, click the reload arrow on the Sidequest card and refresh the chat. Reusing the folder helps preserve local data. The browser shortcut also accepts Alt + Shift + Q when the Windows app is closed.
 
 ### What goes into a browser question?
 
@@ -79,8 +79,8 @@ Run `node tests/browser.cjs` with Playwright and Chromium available. Set `SIDEQU
 
 In signed-in Chrome, Sidequest 0.2.3 returned answers in the popup on ChatGPT, Claude and Gemini using synthetic conversations. ChatGPT also restored the exact highlight, reply count and saved answer after reload. An earlier Claude run timed out. A fresh question succeeded after the recovery update. The isolated Claude test forces a full page replacement after submission to check recovery without resending. Edge has not been tested.
 
-## Chrome Web Store status
+## Browser distribution
 
 [Extension privacy policy](https://aryaanay.github.io/Sidequest/privacy.html) · [Chrome publishing checklist](browser/STORE.md)
 
-The extension is currently distributed as an unpacked preview. A Chrome Web Store listing has not been approved. Only use the official release files.
+The free browser preview is distributed through GitHub as an unpacked extension. Chrome Web Store submission is on hold.

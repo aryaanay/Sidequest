@@ -39,3 +39,9 @@ Run the same command without `--terminal` to exercise two synthetic parent chats
 OpenCode 2.6.4 returned answers with qwen2.5:1.5b through both `ollama` and `local-test`. These are distinct provider configurations backed by the same local OpenAI-compatible endpoint. The earlier two-model test also exercised qwen3-vl:2b on Ollama. Run `node tests/opencode-providers.mjs` for simulated checks of cancellation, selection, provider changes and model mismatches.
 
 Hosted providers have not been tested with live accounts. OpenCode handles authentication, routing and billing. A local endpoint can itself forward requests. Only use configurations you trust. The standalone OpenCode desktop GUI and remote servers are untested. If the Windows global shortcut is running, use the slash commands.
+
+## If a hosted provider fails
+
+OpenCode supplies the provider account and model. Check that the intended connection is already configured and that the model appears under `/models`. The confirmation names the captured provider and model. Cancel if the target is unexpected or you have not checked its pricing.
+
+If the branch appears in `/sidequests`, open it and inspect its status before retrying. A provider error in the fork can indicate unavailable credentials, quota or a model that the account cannot access. A Sidequest model or tool-restriction warning means the plugin could not confirm the fork's settings before sending. Leave credentials in OpenCode and share only the provider ID, model ID and redacted error when reporting a problem.
