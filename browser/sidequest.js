@@ -71,7 +71,12 @@
    n.dataset.dilMessageId || n.closest('[data-accepted-prompt-id]')?.dataset.acceptedPromptId ||
    n.closest('article[data-of]')?.dataset.of
  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
- const send=msg=>chrome.runtime.sendMessage(msg)
+ // Chrome can remove extension APIs from a content script after reload.
+ const connected=()=>Boolean(chrome.runtime?.id && chrome.storage?.local)
+ async function send(msg){
+   if(!connected())throw Error('Extension unavailable. Reload this page.')
+   return chrome.runtime.sendMessage(msg)
+ }
  async function digest(text){
    const bytes=new TextEncoder().encode(text.replace(/\s+/g,' ').trim())
    return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).join('-')
@@ -122,7 +127,7 @@
        }
      }
      throw Error('No verified answer. Check the provider tab.')
-   }catch(e){await send({type:'done',error:e.message})}
+   }catch(e){await send({type:'done',error:e.message}).catch(()=>{})}
    finally{clearInterval(beat)}
  }
  if(location.pathname===site.home)send({type:'ready'}).then(job=>job && deliver(job)).catch(()=>{})
@@ -353,6 +358,13 @@
  })
  let previous
  async function route(){
+   if(!connected()){
+     clearInterval(routeTimer)
+     host.remove()
+     CSS.highlights.delete('sidequest')
+     key=''
+     return
+   }
    const next=path()
    if(next===previous){
      if(open && !pending && box.dataset.model!==readModel(site))render()
@@ -365,8 +377,8 @@
      data=await chrome.storage.local.get(next)
    }catch{
      // Extension reloads invalidate content scripts already open in tabs.
-     if(!chrome.runtime?.id){
-       clearInterval(routeTimer)
+     if(!connected()){
+       await route()
        return
      }
      if(previous===next && path()===next)previous=undefined
