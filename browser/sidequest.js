@@ -360,7 +360,18 @@
    }
    previous=next;key='';items=[];close();marks()
    if(!next)return
-   const data=await chrome.storage.local.get(next)
+   let data
+   try{
+     data=await chrome.storage.local.get(next)
+   }catch{
+     // Extension reloads invalidate content scripts already open in tabs.
+     if(!chrome.runtime?.id){
+       clearInterval(routeTimer)
+       return
+     }
+     if(previous===next && path()===next)previous=undefined
+     return
+   }
    if(path()!==next || previous!==next)return
    key=next;items=data[key]||[];render();marks()
  }
