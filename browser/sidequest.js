@@ -365,6 +365,7 @@
    key=next;items=data[key]||[];render();marks()
  }
  escapePanel=close
- route();setInterval(route,300)
+ const routeTimer=setInterval(route,300)
+ route()
  }
 })()
