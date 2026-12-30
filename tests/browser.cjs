@@ -12,7 +12,12 @@ const fixtures=[
  try{
   for(const [base,parent,home,msg,model,editor,button] of fixtures){
    const p=await ctx.newPage()
-   p.on('pageerror',e=>console.error(e.message))
+   const reloadErrors=[]
+   const recordError=text=>{
+    if(/Extension context invalidated|Cannot read properties of undefined.*reading 'local'/i.test(text))reloadErrors.push(text)
+   }
+   p.on('pageerror',e=>recordError(e.message))
+   p.on('console',m=>{if(m.type()==='error')recordError(m.text())})
    let mismatch=false
    await ctx.route('**/*',route=>{
     const url=new URL(route.request().url())
@@ -64,6 +69,16 @@ const fixtures=[
    await p.waitForFunction(()=>CSS.highlights.has('sidequest'))
    assert.equal(await p.evaluate(()=>[...CSS.highlights.get('sidequest')][0].startOffset),27)
    assert.equal((await read()).turns[0].answer,'Synthetic reply')
+   if(base.includes('gemini') && process.env.SIDEQUEST_TEST_RELOAD==='1'){
+    const oldWorker=ctx.serviceWorkers()[0]
+    await oldWorker.evaluate(()=>chrome.runtime.reload()).catch(error=>{
+     if(!/closed|destroyed/i.test(error.message))throw error
+    })
+    await p.waitForFunction(()=>!CSS.highlights.has('sidequest'))
+    assert.deepEqual(reloadErrors,[])
+    console.log('Extension reload removed the stale highlight with no matching page errors')
+    break
+   }
    mismatch=true
    await p.evaluate(()=>{
     const r=[...CSS.highlights.get('sidequest')][0]

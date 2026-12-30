@@ -8,7 +8,7 @@ Select the line that raised a question. Ask it there, keep reading, and come bac
 
 ## Choose your app
 
-Windows x64 users can run the unsigned **SidequestSetup.exe** once. Open **Sidequest Setup** from Start to find each connector. The installer includes the Python and Tk runtime, browser extension files and terminal plugin. It leaves browser permissions and provider sign-ins to you.
+Windows x64 users can run the [unsigned Windows installer](https://github.com/aryaanay/Sidequest/releases/tag/v0.2.3). Open **Sidequest Setup** from Start to find each connector. The installer includes the Python and Tk runtime, browser extension files and terminal plugin. For Chrome, use the current browser ZIP above. It leaves browser permissions and provider sign-ins to you.
 
 | Where you chat | Get started |
 | --- | --- |
